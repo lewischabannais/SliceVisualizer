@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         name: Checkout
         with:
           submodules: true
@@ -33,13 +33,11 @@ jobs:
           cat ${GITHUB_WORKSPACE}/ndkpath.txt
 
       - name: QPM Action
-        uses: Fernthedev/qpm-action@main
+        uses: Fernthedev/qpm-action@v1
         with:
           workflow_token: ${{ secrets.GITHUB_TOKEN }}
-
           restore: true
           cache: true
-
           publish: false
 
       - name: List Post Restore
@@ -49,10 +47,10 @@ jobs:
           echo libs:
           ls -la ${GITHUB_WORKSPACE}/extern/libs
 
-      - name: Build
+      - name: Build & Create qmod
         run: |
           cd ${GITHUB_WORKSPACE}
-          pwsh -Command ./build.ps1
+          qpm s qmod
 
       - name: Get Library Name
         id: libname
@@ -60,19 +58,15 @@ jobs:
           cd ./build/
           pattern="lib${module_id}*.so"
           files=( $pattern )
-          echo NAME="${files[0]}" >> $GITHUB_OUTPUT
+          echo "NAME=${files[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Rename debug
         run: |
           mv ./build/debug/${{ steps.libname.outputs.NAME }} ./build/debug/debug_${{ steps.libname.outputs.NAME }}
 
-      - name: Create qmod
-        run: |
-          pwsh -Command ./createqmod.ps1 ${{env.qmodName}}
-
       - name: Upload to Release
         id: upload_file_release
-        uses: softprops/action-gh-release@v0.1.12
+        uses: softprops/action-gh-release@v2
         with:
           name: ${{ github.event.inputs.release_msg }}
           tag_name: ${{ github.event.inputs.release_ver }}

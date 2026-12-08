@@ -1,13 +1,12 @@
 #pragma once
 
-#include "HMUI/ViewController.hpp"
-
 #include "config-utils/shared/config-utils.hpp"
+#include "UnityEngine/Vector3.hpp"
 
-DECLARE_CONFIG(ModConfig,
-    CONFIG_VALUE(Enabled, bool, "Mod Enabled", true)
-    CONFIG_VALUE(Dynamic, bool, "Dynamic Fade Speed", true, "When enabled, slice visuals will fade faster during faster parts of songs")
-    CONFIG_VALUE(FadeSpeed, float, "Fade Speed", 1, "The speed that slice visuals fade at, a higher value means it fades quicker")
-)
-
-void SettingsDidActivate(HMUI::ViewController* self, bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling);
+DECLARE_CONFIG(ModConfig) {
+    CONFIG_VALUE(Enabled, bool, "Mod Enabled", true);
+    CONFIG_VALUE(PositionX, float, "Visualizer X", 0.0f, "Horizontal position of the slice visuals");
+    CONFIG_VALUE(PositionY, float, "Visualizer Y", 3.0f, "Vertical position of the slice visuals");
+    CONFIG_VALUE(PositionZ, float, "Visualizer Z", 15.0f, "Distance of the slice visuals");
+    CONFIG_VALUE(Scale, float, "Visualizer Scale (%)", 100.0f, "Size of the slice visuals");
+};

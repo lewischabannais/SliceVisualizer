@@ -9,13 +9,14 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         name: Checkout
         with:
           submodules: true
@@ -29,13 +30,11 @@ jobs:
           cat ${GITHUB_WORKSPACE}/ndkpath.txt
 
       - name: QPM Action
-        uses: Fernthedev/qpm-action@main
+        uses: Fernthedev/qpm-action@v1
         with:
           workflow_token: ${{ secrets.GITHUB_TOKEN }}
-
           restore: true
           cache: true
-
           publish: false # qpm package
 
       - name: List Post Restore
@@ -45,10 +44,10 @@ jobs:
           echo libs:
           ls -la ${GITHUB_WORKSPACE}/extern/libs
 
-      - name: Build
+      - name: Build & Create qmod
         run: |
           cd ${GITHUB_WORKSPACE}
-          pwsh -Command ./build.ps1
+          qpm s qmod
 
       - name: Get Library Name
         id: libname
@@ -56,14 +55,11 @@ jobs:
           cd ./build/
           pattern="lib${module_id}*.so"
           files=( $pattern )
-          echo ::set-output name=NAME::"${files[0]}"
+          echo "NAME=${files[0]}" >> "$GITHUB_OUTPUT"
 
-      - name: Upload non-debug artifact
-        uses: actions/upload-artifact@v2
-        with:
-          name: ${{ steps.libname.outputs.NAME }}
-          path: ./build/${{ steps.libname.outputs.NAME }}
-          if-no-files-found: error
+      - name: Rename debug
+        run: |
+          mv ./build/debug/${{ steps.libname.outputs.NAME }} ./build/debug/debug_${{ steps.libname.outputs.NAME }}
 
       - name: Check for release
         uses: actions-ecosystem/action-regex-match@v2
@@ -74,19 +70,30 @@ jobs:
           regex: ^release.*?((v?)((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)?)):?\W*(.*)
           flags: i
 
-      - name: Rename debug
-        if: github.event_name != 'pull_request' && steps.commit-regex.outputs.match != ''
-        run: |
-          mv ./build/debug/${{ steps.libname.outputs.NAME }} ./build/debug/debug_${{ steps.libname.outputs.NAME }}
+      - name: Upload non-debug artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.libname.outputs.NAME }}
+          path: ./build/${{ steps.libname.outputs.NAME }}
+          if-no-files-found: error
 
-      - name: Create qmod
-        if: github.event_name != 'pull_request' && steps.commit-regex.outputs.match != ''
-        run: |
-          pwsh -Command ./createqmod.ps1 ${{env.qmodName}}
+      - name: Upload debug artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug_${{ steps.libname.outputs.NAME }}
+          path: ./build/debug/debug_${{ steps.libname.outputs.NAME }}
+          if-no-files-found: error
+
+      - name: Upload qmod artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.qmodName }}.qmod
+          path: ./${{ env.qmodName }}.qmod
+          if-no-files-found: error
 
       - name: Upload to Release
         id: upload_file_release
-        uses: softprops/action-gh-release@v0.1.12
+        uses: softprops/action-gh-release@v2
         if: github.event_name != 'pull_request' && steps.commit-regex.outputs.match != ''
         with:
           name: ${{ steps.commit-regex.outputs.group4 }}

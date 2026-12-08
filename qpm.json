@@ -1,50 +1,94 @@
 {
+  "version": "0.1.0",
   "sharedDir": "shared",
   "dependenciesDir": "extern",
   "info": {
     "name": "Slice Visualizer",
     "id": "slicevisualizer",
-    "version": "5.0.4",
+    "version": "6.2.0",
     "url": null,
     "additionalData": {
-      "overrideSoName": "libslicevisualizer.so"
+      "overrideSoName": "libslicevisualizer.so",
+      "cmake": true
     }
+  },
+  "workspace": {
+    "scripts": {
+      "build": [
+        "pwsh ./build.ps1 $0?"
+      ],
+      "copy": [
+        "pwsh ./copy.ps1 $0:?"
+      ],
+      "log": [
+        "pwsh ./start-logging.ps1 $0:?"
+      ],
+      "qmod": [
+        "pwsh ./build.ps1 $0?",
+        "pwsh ./createqmod.ps1 SliceVisualizer"
+      ],
+      "restart": [
+        "pwsh ./restart-game.ps1"
+      ],
+      "stack": [
+        "pwsh ./ndk-stack.ps1 $0:?"
+      ],
+      "tomb": [
+        "pwsh ./pull-tombstone.ps1 -analyze"
+      ]
+    },
+    "qmodIncludeDirs": [],
+    "qmodIncludeFiles": [],
+    "qmodOutput": null,
+    "ndk": "^28.2.13676358"
   },
   "dependencies": [
     {
       "id": "beatsaber-hook",
-      "versionRange": "^3.14.0",
-      "additionalData": {
-        "extraFiles": [
-          "src/inline-hook"
-        ]
-      }
-    },
-    {
-      "id": "modloader",
-      "versionRange": "=1.2.3",
+      "versionRange": "^6.4.2",
       "additionalData": {}
     },
     {
-      "id": "questui",
-      "versionRange": "^0.17.3",
+      "id": "scotland2",
+      "versionRange": "^0.1.6",
+      "additionalData": {
+        "includeQmod": false
+      }
+    },
+    {
+      "id": "bs-cordl",
+      "versionRange": "^4008.0.0",
+      "additionalData": {}
+    },
+    {
+      "id": "bsml",
+      "versionRange": "^0.4.53",
       "additionalData": {}
     },
     {
       "id": "config-utils",
-      "versionRange": "^1.0.2",
+      "versionRange": "^2.0.3",
       "additionalData": {}
     },
     {
       "id": "custom-types",
-      "versionRange": "^0.15.21",
+      "versionRange": "^0.18.2",
       "additionalData": {}
     },
     {
-      "id": "codegen",
-      "versionRange": "^0.33.0",
+      "id": "conditional-dependencies",
+      "versionRange": "^0.3.0",
+      "additionalData": {}
+    },
+    {
+      "id": "metacore",
+      "versionRange": "^1.3.0",
+      "additionalData": {}
+    },
+    {
+      "id": "paper2_scotland2",
+      "versionRange": "^4.6.4",
       "additionalData": {}
     }
-  ],
-  "additionalData": {}
+  ]
 }

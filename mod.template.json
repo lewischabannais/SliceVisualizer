@@ -6,11 +6,12 @@
   "author": "Henwill8, Metalit",
   "version": "${version}",
   "packageId": "com.beatgames.beatsaber",
-  "packageVersion": "1.28.0_4124311467",
+  "packageVersion": "1.40.8_7379",
   "description": "See your slices right in front of you",
   "coverImage": "cover.png",
   "dependencies": [],
-  "modFiles": [],
+  "modFiles": ["${binary}"],
   "libraryFiles": [],
-  "fileCopies": []
+  "fileCopies": [],
+  "copyExtensions": []
 }
