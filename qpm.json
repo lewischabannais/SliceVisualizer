@@ -5,7 +5,7 @@
   "info": {
     "name": "Slice Visualizer",
     "id": "slicevisualizer",
-    "version": "6.2.0",
+    "version": "6.3.0",
     "url": null,
     "additionalData": {
       "overrideSoName": "libslicevisualizer.so",

@@ -130,14 +130,20 @@ void SettingsDidActivate(UnityEngine::GameObject* gameObject, bool firstActivati
         AddConfigValueIncrementFloat(vertical, getModConfig().PositionY, 1, 0.1f, 0.0f, 10.0f);
         AddConfigValueIncrementFloat(vertical, getModConfig().PositionZ, 1, 0.25f, 1.0f, 30.0f);
         AddConfigValueIncrementFloat(vertical, getModConfig().Scale, 0, 5.0f, 10.0f, 400.0f);
+        AddConfigValueIncrementFloat(vertical, getModConfig().AreaScale, 0, 5.0f, 25.0f, 300.0f);
+
+        AddConfigValueToggle(vertical, getModConfig().ShowBackground);
+        AddConfigValueColorPicker(vertical, getModConfig().BackgroundColor);
+        AddConfigValueToggle(vertical, getModConfig().ShowGrid);
+        AddConfigValueColorPicker(vertical, getModConfig().GridColor);
 
         auto* resetButton = BSML::Lite::CreateUIButton(
-            vertical->get_transform(), "Reset Position & Scale", "PracticeButton", {0, 0}, {60, 8}, []() {
+            vertical->get_transform(), "Reset Visualizer Settings", "PracticeButton", {0, 0}, {60, 8}, []() {
                 ResetVisualizerSettings();
             }
         );
         if (resetButton)
-            BSML::Lite::AddHoverHint(resetButton, "Restore the default position and scale");
+            BSML::Lite::AddHoverHint(resetButton, "Restore the default position, scale, grid, and colors");
     }
 
     // The preview updates live when position or scale is changed.
@@ -161,6 +167,11 @@ extern "C" void load() {
     getModConfig().PositionY.AddChangeEvent([](float) { ShowPreview(); });
     getModConfig().PositionZ.AddChangeEvent([](float) { ShowPreview(); });
     getModConfig().Scale.AddChangeEvent([](float) { ShowPreview(); });
+    getModConfig().AreaScale.AddChangeEvent([](float) { ShowPreview(); });
+    getModConfig().ShowBackground.AddChangeEvent([](bool) { ApplyVisualizerConfig(); });
+    getModConfig().ShowGrid.AddChangeEvent([](bool) { ApplyVisualizerConfig(); });
+    getModConfig().BackgroundColor.AddChangeEvent([](UnityEngine::Color) { ApplyVisualizerConfig(); });
+    getModConfig().GridColor.AddChangeEvent([](UnityEngine::Color) { ApplyVisualizerConfig(); });
     getModConfig().Enabled.AddChangeEvent([](bool enabled) {
         if (enabled)
             ShowPreview();
